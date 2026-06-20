@@ -1,0 +1,36 @@
+name: Deploy Traefik + WhoAmi
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  deploy:
+    name: Deploy Stack
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Pull images
+        run: docker compose pull
+
+      - name: Start services
+        run: docker compose up -d
+
+      - name: Wait for services to be ready
+        run: sleep 10
+
+      - name: Show running containers
+        run: docker compose ps
+
+      - name: Test load balancing
+        run: |
+          echo "=== Testing load balancing across replicas ==="
+          for i in 1 2 3 4 5 6; do
+            echo "--- Request $i ---"
+            curl -s http://localhost | grep "Hostname:"
+          done

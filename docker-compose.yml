@@ -1,0 +1,75 @@
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+
+  whoami-1:
+    image: traefik/whoami:latest
+    container_name: whoami-1
+    hostname: whoami-1
+    restart: unless-stopped
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.whoami.entrypoints=web,websecure"
+      - "traefik.http.services.whoami.loadbalancer.server.port=80"
+
+  whoami-2:
+    image: traefik/whoami:latest
+    container_name: whoami-2
+    hostname: whoami-2
+    restart: unless-stopped
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.whoami.entrypoints=web,websecure"
+      - "traefik.http.services.whoami.loadbalancer.server.port=80"
+
+  whoami-3:
+    image: traefik/whoami:latest
+    container_name: whoami-3
+    hostname: whoami-3
+    restart: unless-stopped
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.whoami.entrypoints=web,websecure"
+      - "traefik.http.services.whoami.loadbalancer.server.port=80"
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    restart: unless-stopped
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - "8081:8080"
+    networks:
+      - web
+
+networks:
+  web:
+    driver: bridge
+
