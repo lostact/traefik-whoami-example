@@ -25,7 +25,7 @@ docker compose ps
 
 ### ۴. تست لود بالانسینگ
 
-با ارسال چندین باید Hostname های متفاوت مشاهده شود:
+با ارسال چندین ریکوست باید Hostname های متفاوت مشاهده شود:
 
 ```bash
 for i in 1 2 3 4 5 6; do curl -s http://localhost | grep "Hostname:"; done
@@ -53,4 +53,3 @@ Hostname: whoami-3
 ## مانیتورینگ cAdvisor
 
 سرویس cAdvisor در فایل compose اضافه شده و از آدرس `http://localhost:8081/metrics` برای مانیتورینگ سرویس ها قابل استفاده است.
-
